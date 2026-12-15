@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Fire Extinguisher Refill &amp; Compliance Tracker · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Extinguisher Due Dates <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your register is stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Fire-safety AMC contractors · India and the Philippines</p>
+    <h1>Fire extinguisher refill and pressure-test due dates, across every client site</h1>
+    <p class="lede">An extinguisher past its hydrostatic test is a pressure vessel. One past refill may not discharge in a fire. This tracks both dates for every cylinder you look after — and where it has no interval to work from, it says <strong>no interval set</strong>, never &ldquo;not due&rdquo;.</p>
+    <div class="who">
+      <span class="pill">AMC contractors, fire-safety firms, facilities teams</span>
+      <span class="pill reg">IS 2190 · fire NOC · RA 9514 · FSIC · BFP</span>
+      <span class="pill">Runs on your machine · nothing is sent anywhere</span>
+    </div>
+  </section>
+
+  <div class="siteline">
+    <div class="field">
+      <label for="asof">As of <span class="hint">leave at today, or look ahead to plan a visit</span></label>
+      <div class="inp"><input type="date" id="asof"></div>
+    </div>
+    <div class="field">
+      <label for="scan">Scanned a tag? <span class="hint">paste what the scanner read, e.g. fxq1:EXT-0042</span></label>
+      <div class="inp"><input type="text" id="scan" placeholder="fxq1:…" autocomplete="off"></div>
+    </div>
+    <div class="field">
+      <label for="scan-go">&nbsp;</label>
+      <button class="btn" type="button" id="scan-go">Find it</button>
+    </div>
+  </div>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="board" aria-pressed="true">Due board</button>
+    <button type="button" data-tab="sites" aria-pressed="false">Client sites</button>
+    <button type="button" data-tab="units" aria-pressed="false">Extinguishers</button>
+    <button type="button" data-tab="service" aria-pressed="false">Record service</button>
+    <button type="button" data-tab="intervals" aria-pressed="false">Interval table</button>
+    <button type="button" data-tab="reminders" aria-pressed="false">Reminders</button>
+    <button type="button" data-tab="data" aria-pressed="false">Data &amp; settings</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── due board ───────── -->
+  <section class="card panel" id="panel-board">
+    <h2>Every extinguisher, worst first</h2>
+    <div class="counts" id="board-counts"></div>
+    <p class="note" id="unconfigured-note" hidden></p>
+    <div class="tablewrap">
+      <table class="breakdown board" id="board-table">
+        <thead>
+          <tr>
+            <th>Status</th><th>Tag</th><th>Site</th><th>Unit</th>
+            <th>Refill</th><th>Pressure test</th><th></th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="board-empty" hidden>Nothing on the register yet. Add a client site, then the extinguishers on it.</p>
+    <p class="note">Red is overdue or discharged, amber is inside your reminder lead, green has time, blue is a unit this tool <strong>cannot</strong> give a due date for. Blue is not green. Your reminder lead is <span id="lead-text"></span> days before the due date, which is this tool's own convention and not a rule from anywhere.</p>
+  </section>
+
+  <!-- ───────── sites ───────── -->
+  <section class="card panel" id="panel-sites" hidden>
+    <h2>Client sites</h2>
+    <div id="site-rollups"></div>
+
+    <h3 class="sub">Add or edit a site</h3>
+    <p class="hint">The regime decides which half of your interval table a building's extinguishers are measured against. A building is in one country; its units inherit it.</p>
+    <div class="row2">
+      <div class="field">
+        <label for="site-code">Site code <span class="hint">your own short label, used on printed tags and filenames</span></label>
+        <div class="inp"><input type="text" id="site-code" placeholder="MLA-TOWER-B" autocomplete="off"></div>
+      </div>
+      <div class="field">
+        <label for="site-regime">Regime</label>
+        <select id="site-regime"></select>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="site-name">Site name</label>
+        <div class="inp"><input type="text" id="site-name" placeholder="Tower B, Makati" autocomplete="off"></div>
+      </div>
+      <div class="field">
+        <label for="site-client">Client</label>
+        <div class="inp"><input type="text" id="site-client" placeholder="Acme Holdings" autocomplete="off"></div>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="site-contact-name">Contact name</label>
+        <div class="inp"><input type="text" id="site-contact-name" autocomplete="off"></div>
+      </div>
+      <div class="field">
+        <label for="site-contact">Contact number <span class="hint">with the country code — 91 for India, 63 for the Philippines</span></label>
+        <div class="inp"><input type="text" id="site-contact" placeholder="+63 917 555 0100" autocomplete="off"></div>
+      </div>
+    </div>
+    <div class="field">
+      <label for="site-address">Address</label>
+      <div class="inp"><input type="text" id="site-address" autocomplete="off"></div>
+    </div>
+    <div class="field">
+      <label for="site-notes">Notes <span class="hint">contract reference, access arrangements, anything</span></label>
+      <div class="inp"><input type="text" id="site-notes" autocomplete="off"></div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="site-save">Save site</button>
+      <button class="btn ghost" type="button" id="site-clear">Clear the form</button>
+    </div>
+  </section>
+
+  <!-- ───────── units ───────── -->
+  <section class="card panel" id="panel-units" hidden>
+    <h2>Extinguishers</h2>
+
+    <div class="field">
+      <label for="unit-pick">Open a unit <span class="hint">its two due dates, its whole service history and its printed tag</span></label>
+      <select id="unit-pick"></select>
+    </div>
+    <div id="unit-detail"></div>
+
+    <h3 class="sub">Add or edit an extinguisher</h3>
+    <p class="hint">A unit that has never been serviced gets its first due date from its commissioning date, or from its manufacture date if there is no commissioning date. With neither, this tool reports that it has no date to compute from — it does not guess one.</p>
+    <div class="row2">
+      <div class="field">
+        <label for="unit-tag">Asset tag <span class="hint">what goes on the printed QR tag; unique across all sites</span></label>
+        <div class="inp"><input type="text" id="unit-tag" placeholder="EXT-0042" autocomplete="off"></div>
+      </div>
+      <div class="field">
+        <label for="unit-site">Site</label>
+        <select id="unit-site"></select>
+      </div>
+    </div>
+    <div class="row3">
+      <div class="field">
+        <label for="unit-type">Class</label>
+        <select id="unit-type"></select>
+      </div>
+      <div class="field">
+        <label for="unit-cap">Capacity <span class="hint">as stamped on the body</span></label>
+        <div class="inp"><input type="text" id="unit-cap" placeholder="4.5" inputmode="decimal" autocomplete="off"></div>
+      </div>
+      <div class="field">
+        <label for="unit-cap-unit">Unit</label>
+        <select id="unit-cap-unit">
+          <option value="kg">kg (mass — powder, CO2, clean agent)</option>
+          <option value="L">L (volume — water, foam, wet chemical)</option>
+        </select>
+      </div>
+    </div>
+    <p class="hint" id="type-note"></p>
+    <div class="row2">
+      <div class="field">
+        <label for="unit-manufactured">Manufactured <span class="hint">the date on the shell, if it carries one</span></label>
+        <div class="inp"><input type="date" id="unit-manufactured"></div>
+      </div>
+      <div class="field">
+        <label for="unit-commissioned">Commissioned / installed</label>
+        <div class="inp"><input type="date" id="unit-commissioned"></div>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="unit-serial">Serial number</label>
+        <div class="inp"><input type="text" id="unit-serial" autocomplete="off"></div>
+      </div>
+      <div class="field">
+        <label for="unit-maker">Maker</label>
+        <div class="inp"><input type="text" id="unit-maker" autocomplete="off"></div>
+      </div>
+    </div>
+    <div class="field">
+      <label for="unit-location">Where it hangs <span class="hint">what a technician reads to go and find it</span></label>
+      <div class="inp"><input type="text" id="unit-location" placeholder="2nd floor landing, east stairwell" autocomplete="off"></div>
+    </div>
+    <div class="field">
+      <label for="unit-notes">Notes</label>
+      <div class="inp"><input type="text" id="unit-notes" autocomplete="off"></div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="unit-save">Save extinguisher</button>
+      <button class="btn ghost" type="button" id="unit-clear">Clear the form</button>
+    </div>
+    <p class="note">An extinguisher that has any service history against it cannot be deleted from this tool — deleting it would delete the evidence with it. A unit that has gone is <strong>withdrawn from service</strong> under Record service, which keeps the whole history and stops it being counted.</p>
+  </section>
+
+  <!-- ───────── record service ───────── -->
+  <section class="card panel" id="panel-service" hidden>
+    <h2>Record a service</h2>
+    <div class="evidence">
+      <p><strong>This is the evidence.</strong> If a cylinder ruptures or fails to discharge, this record is the defence. So it is append-only: there is no edit and no delete, here or in the API. A mistake is corrected by adding a new entry that names the one it replaces, and both stay visible for ever.</p>
+      <p>The date you assert the work was done on and the moment this entry is written down are <em>two separate fields</em>. The second one comes from this machine's clock and you cannot set it. An entry asserting work in March and written down in November says exactly that on its face.</p>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="svc-tag">Extinguisher</label>
+        <select id="svc-tag"></select>
+      </div>
+      <div class="field">
+        <label for="svc-kind">What was done</label>
+        <select id="svc-kind"></select>
+      </div>
+    </div>
+    <p class="hint" id="svc-kind-note"></p>
+    <div class="row2">
+      <div class="field">
+        <label for="svc-date">Date the work was done <span class="hint">asserted by you; cannot be in the future</span></label>
+        <div class="inp"><input type="date" id="svc-date"></div>
+      </div>
+      <div class="field">
+        <label for="svc-tech">Technician</label>
+        <div class="inp"><input type="text" id="svc-tech" autocomplete="off"></div>
+      </div>
+    </div>
+    <div class="field">
+      <label for="svc-ref">Your service report or job number <span class="hint">a pointer to the paper, not the paper — nothing is uploaded here</span></label>
+      <div class="inp"><input type="text" id="svc-ref" placeholder="JOB-2219" autocomplete="off"></div>
+    </div>
+    <div class="field">
+      <label for="svc-notes">Notes</label>
+      <div class="inp"><input type="text" id="svc-notes" autocomplete="off"></div>
+    </div>
+    <div class="field">
+      <label for="svc-supersedes">Correcting an earlier entry? <span class="hint">pick it; the original stays in the record, marked superseded</span></label>
+      <select id="svc-supersedes"></select>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="svc-save">Append to the history</button>
+    </div>
+    <div id="svc-result"></div>
+  </section>
+
+  <!-- ───────── interval table ───────── -->
+  <section class="card panel" id="panel-intervals" hidden>
+    <h2>Your interval table</h2>
+    <div class="evidence warn">
+      <p><strong>This tool ships no intervals. Not one, and not as an example.</strong> Refill and hydrostatic-test intervals are specified by standards; they differ by extinguishing medium and sometimes by capacity; they are not the same in India and the Philippines; and they are revised. A figure this program had invented would be read off a screen in a stairwell and acted on.</p>
+      <p>So you enter them from the edition of the standard you work to, and each line records which document and which edition you read it in. Until somebody confirms a line against that document, every due date resting on it is marked <strong>unverified</strong> and every site report is stamped <strong>DRAFT — NOT FOR ISSUE</strong>.</p>
+    </div>
+
+    <div class="tablewrap">
+      <table class="breakdown board" id="interval-table">
+        <thead>
+          <tr><th>Regime</th><th>Class</th><th>Track</th><th>Capacity band</th><th class="num">Months</th><th>Read from</th><th>Confirmed</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="interval-empty" hidden>The table is empty, which is how it ships. Every extinguisher on your register will read <strong>no interval set</strong> until you fill it in.</p>
+
+    <h3 class="sub">Add or replace a line</h3>
+    <div class="row3">
+      <div class="field">
+        <label for="iv-regime">Regime</label>
+        <select id="iv-regime"></select>
+      </div>
+      <div class="field">
+        <label for="iv-type">Class</label>
+        <select id="iv-type"></select>
+      </div>
+      <div class="field">
+        <label for="iv-kind">Track</label>
+        <select id="iv-kind">
+          <option value="refill">Refill / recharge</option>
+          <option value="hydro">Hydrostatic pressure test</option>
+        </select>
+      </div>
+    </div>
+    <div class="row3">
+      <div class="field">
+        <label for="iv-from">Band from <span class="hint">blank = no lower bound</span></label>
+        <div class="inp"><input type="text" id="iv-from" inputmode="decimal" autocomplete="off"></div>
+      </div>
+      <div class="field">
+        <label for="iv-to">Band to <span class="hint">blank = no upper bound</span></label>
+        <div class="inp"><input type="text" id="iv-to" inputmode="decimal" autocomplete="off"></div>
+      </div>
+      <div class="field">
+        <label for="iv-unit">Band unit</label>
+        <select id="iv-unit">
+          <option value="kg">kg</option>
+          <option value="L">L</option>
+        </select>
+      </div>
+    </div>
+    <div class="row3">
+      <div class="field">
+        <label for="iv-months">Interval in <strong>whole months</strong> <span class="hint">three years is 36 — no default is offered</span></label>
+        <div class="inp"><input type="number" id="iv-months" min="1" step="1" autocomplete="off"></div>
+      </div>
+      <div class="field">
+        <label for="iv-standard">Standard you read it in <span class="hint">required</span></label>
+        <div class="inp"><input type="text" id="iv-standard" placeholder="IS 2190" autocomplete="off"></div>
+      </div>
+      <div class="field">
+        <label for="iv-edition">Edition / year <span class="hint">required — editions change the figures</span></label>
+        <div class="inp"><input type="text" id="iv-edition" autocomplete="off"></div>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="iv-clause">Clause or table, in your own words</label>
+        <div class="inp"><input type="text" id="iv-clause" autocomplete="off"></div>
+      </div>
+      <div class="field">
+        <label for="iv-noted">Who read it</label>
+        <div class="inp"><input type="text" id="iv-noted-by" autocomplete="off"></div>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="iv-save">Save the line (unverified)</button>
+      <a class="btn ghost" id="iv-shape" href="/api/interval-shape.csv">Download the required shape</a>
+    </div>
+
+    <h3 class="sub">The shape, column by column</h3>
+    <p class="hint">What goes in each column. There is deliberately no example file to copy numbers out of.</p>
+    <div class="tablewrap">
+      <table class="breakdown" id="shape-table">
+        <thead><tr><th>Column</th><th>Required</th><th>What goes in it</th><th>Why</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ───────── reminders ───────── -->
+  <section class="card panel" id="panel-reminders" hidden>
+    <h2>Renewal reminders</h2>
+    <div class="evidence">
+      <p><strong>Nothing is sent from here.</strong> This tool makes no outbound connection of any kind — no SMS gateway, no WhatsApp API, no mail server. It writes the message and gives you two links you tap on your own phone, from your own number. A reminder reads <em>prepared, not sent</em> until you come back and say you sent it, and that is your statement, recorded as yours.</p>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="rem-site">Site</label>
+        <select id="rem-site"></select>
+      </div>
+      <div class="field">
+        <label for="rem-by">Prepared by</label>
+        <div class="inp"><input type="text" id="rem-by" autocomplete="off"></div>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="rem-prepare">Prepare the message</button>
+    </div>
+    <div id="rem-list"></div>
+  </section>
+
+  <!-- ───────── data & settings ───────── -->
+  <section class="card panel" id="panel-data" hidden>
+    <h2>Data &amp; settings</h2>
+
+    <div class="row2">
+      <div class="field">
+        <label for="set-company">Your company name <span class="hint">goes at the top of a prepared reminder</span></label>
+        <div class="inp"><input type="text" id="set-company" autocomplete="off"></div>
+      </div>
+      <div class="field">
+        <label for="set-lead">Reminder lead, in days <span class="hint">this tool's own convention, not a rule from anywhere</span></label>
+        <div class="inp"><input type="number" id="set-lead" min="0" max="365" step="1"></div>
+      </div>
+    </div>
+    <div class="field">
+      <label for="set-notes">Notes to yourself</label>
+      <div class="inp"><input type="text" id="set-notes" autocomplete="off"></div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="set-save">Save settings</button>
+    </div>
+
+    <h3 class="sub">Sheets this tool writes</h3>
+    <div class="evidence warn" id="layout-disclosure"></div>
+    <div class="btnrow">
+      <a class="btn" href="/api/units.csv">Asset register (CSV)</a>
+      <a class="btn" href="/api/history.csv">Whole service history (CSV)</a>
+      <a class="btn" href="/api/interval-shape.csv">Interval table shape (CSV)</a>
+    </div>
+
+    <h3 class="sub">Bring an asset register in</h3>
+    <p class="hint">The same shape the asset register exports. Rows merge into what is already there; nothing is replaced, because replacing the asset register would orphan service history that cannot be deleted. A bad row produces a warning naming its line, not a refused file.</p>
+    <div class="btnrow">
+      <input type="file" id="import-file" accept=".csv,text/csv">
+      <button class="btn" type="button" id="import-go">Import</button>
+    </div>
+    <div id="import-report"></div>
+
+    <h3 class="sub">What this tool stores, and what it is not</h3>
+    <div class="prose">
+      <p>One JSON file, at the path shown in the top bar. It holds your client sites, their contact numbers, your asset register, your interval table and the whole service history. It is written with owner-only permissions and written atomically, so an interrupted write cannot corrupt what you already had. Back it up by copying that one file.</p>
+      <p><strong>Append-only is not tamper-evident, and this tool does not claim to be.</strong> There is no edit path and no delete path for a service entry in this program. The file itself is a file on your machine: anybody who can open it in a text editor can change it. If you need a record that can be shown not to have been altered, this is not that tool.</p>
+      <p>No certificate, photograph or report is ever uploaded or stored here. Each service entry holds a <em>reference</em> to your own paperwork. The tool never reads it, copies it or sends it anywhere.</p>
+      <p>Nothing leaves your machine. The interface is embedded in the binary, the tool binds to the loopback address, and it makes <strong>no outbound network call of any kind</strong> — no account, no telemetry, no update check, no third-party script or font, and no connection to any fire service or municipal system.</p>
+      <p id="data-file-full"></p>
+    </div>
+
+    <h3 class="sub">What this tool does not do</h3>
+    <div class="prose">
+      <ul>
+        <li>It states no interval, fee, certificate validity, clause number or penalty of its own, in either market.</li>
+        <li>It does not decide how many extinguishers a building needs, where they must be mounted, or what class they must be.</li>
+        <li>It issues nothing. A due date here is arithmetic on an interval you recorded, from a date your records assert. It is not a certificate, not an FSIC, not a fire NOC and not a statement that anybody complies with anything.</li>
+        <li>It knows only what you typed in. A cylinder that is not on the register cannot appear on the board.</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

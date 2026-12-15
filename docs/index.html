@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Fire Extinguisher Refill &amp; Compliance Tracker · Open MSME</title>
+<meta name="description" content="A free, single-binary tool for fire-safety AMC contractors in India and the Philippines: refill and hydrostatic-test due dates for every extinguisher on every client site, QR tagging, an append-only service history, and renewal reminders you prepare and send yourself. It ships no intervals — a unit with none configured reads 'no interval set', never 'not due'.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Extinguisher Due Dates <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Fire-safety AMC contractors · India and the Philippines</p>
+    <h1>Fire extinguisher refill and pressure-test due dates, across every client site</h1>
+    <p class="lede">An extinguisher past its hydrostatic test is a pressure vessel that can rupture. One past refill may not discharge in a fire. The due dates are the whole product — so this tool ships none of the intervals behind them, and a cylinder it has no interval for reads <strong>no interval set</strong>, never &ldquo;not due&rdquo;.</p>
+    <div class="who">
+      <span class="pill">AMC contractors, fire-protection firms, facilities teams</span>
+      <span class="pill reg">IS 2190 · fire NOC · RA 9514 · FSIC · BFP</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>The problem this is really about</h2>
+    <p>A fire-safety contractor holds a thousand cylinders across forty buildings, each on two clocks that do not line up: the refill cycle and the hydrostatic pressure-test cycle. Nobody misses the one they are thinking about. They miss the CO2 cylinder in a switch room on the second floor of a building whose AMC changed hands, whose asset tag is stencilled in paint, and which nobody has pressure-tested since it was installed.</p>
+    <p>The dangerous failure is not a tool that says <em>overdue</em> when it is not. It is a tool that says nothing. A register that quietly reports an uncategorised cylinder as <em>not due</em> — because no interval was ever configured for it — hands the contractor a clean screen and the liability that goes with it. <strong>This tool refuses to produce that reading</strong>, and the refusal is tested by name.</p>
+
+    <h2>What it does</h2>
+
+    <h3>Two due dates per cylinder, on independent clocks</h3>
+    <p>A refill and a pressure test are separate tracks with separate intervals and separate last-done dates. A unit whose refill is current and whose pressure test lapsed four years ago is an <strong>overdue unit</strong>, counted under the worse of its two tracks, and the board says which track and by how many days.</p>
+
+    <h3>A verdict you can read back on paper</h3>
+    <p>No bare yes or no, anywhere. Every due date carries the interval applied, the edition of the standard it came out of, whether anybody has confirmed that figure, and the date it was counted from:</p>
+    <pre>Every 60 months from commissioning on 2015-03-01 (never pressure-tested),
+giving 2020-03-01. Interval read from IS 2190 (2024 edition), table 2,
+confirmed by R. Kumar on 2026-12-15.</pre>
+    <p>And where nobody has confirmed the figure yet, the same sentence ends <code>— UNVERIFIED: nobody has confirmed this figure against the standard</code>, which is also what stamps the site report a draft.</p>
+
+    <h3>Five answers, not two</h3>
+    <p>A unit is <code>overdue</code>, <code>due soon</code>, <code>in order</code> or <code>withdrawn from service</code> — or it is in one of three states where this tool <em>cannot</em> give a due date, and says so instead of guessing:</p>
+    <ul>
+      <li><strong><code>no interval set</code></strong> — your interval table has no line covering this class, capacity and regime on this track. The tool prints what is missing and where to fix it. It is not saying the unit is due, and it is not saying it is fine.</li>
+      <li><strong><code>ambiguous interval</code></strong> — two or more of your lines cover it, because the capacity bands overlap. The tool names both and refuses to pick one; resolving it by the order lines happen to sit in would be a coin toss with a pressure vessel.</li>
+      <li><strong><code>no basis date</code></strong> — there is an interval, but no service has been recorded and neither a commissioning date nor a manufacture date is on the asset record, so there is nothing to count from.</li>
+    </ul>
+    <p>Those three are counted as a <strong>category of their own</strong> in every site roll-up, shown in their own colour, named in the headline <em>before</em> the clean units, and sorted to the top of the board. They are never added to the number in order. A site report containing any of them is stamped <strong>DRAFT — NOT FOR ISSUE</strong>, with the reasons printed in the file.</p>
+
+    <h3>Which date a first due date is counted from, and what happens when there is none</h3>
+    <p>For a unit that has never had that service, the tool counts from the <strong>commissioning date</strong>, and falls back to the <strong>manufacture date</strong> where no commissioning date was recorded. It never silently chooses: the verdict says which of the two it used and that the unit has never been done — <code>commissioning on 2015-03-01 (never pressure-tested)</code>, or <code>manufacture on 2021-02-28 (never pressure-tested, and no commissioning date recorded)</code>. Leave the commissioning date blank and the manufacture date is used; record neither and the unit reads <code>no basis date</code>.</p>
+    <p>Where a unit was serviced <em>before</em> it was due, the next due date is counted from the service that actually happened, not from the anniversary it would have had — and the verdict says so: <em>&ldquo;serviced 40 days early, so the next one falls earlier than a fixed anniversary would.&rdquo;</em> Dates land on the end of a short month rather than overflowing into the next one, and February is 29 days in a leap year.</p>
+
+    <h3>The service history is the liability evidence</h3>
+    <p>If a cylinder ruptures or fails to discharge, this record is the contractor's defence — so it is <strong>append-only</strong>. There is no edit path and no delete path, in the interface or in the API, and a test fails if anybody adds one. A mistake is corrected by appending a new entry that names the one it supersedes; both stay visible for ever, and the superseded one is marked rather than removed. Correcting an already-corrected entry is refused, so the chain of corrections stays a chain.</p>
+    <p>There are <strong>two dates on every entry and they are not the same date</strong>. The date you assert the work was done on is yours — a unit adopted into the tool with ten years of history behind it needs to be able to assert old dates. The moment the entry was written down comes from the machine's clock and cannot be supplied by a caller. The gap between them is printed: <em>&ldquo;entered 276 days after the asserted service date.&rdquo;</em></p>
+    <p>An extinguisher that has any history against it cannot be deleted at all. One that has gone is <em>withdrawn from service</em>, which keeps the whole record and stops it being counted.</p>
+
+    <h3>QR tagging, with nothing to point at</h3>
+    <p>Every unit gets a printed tag so a technician standing in a stairwell can scan it instead of squinting at a serial number. The encoder is this tool's own — Go standard library only, no dependency and no online generator, following two sibling tools in this catalog that wrote stdlib Code 128 and QR encoders.</p>
+    <p>The tag carries <code>fxq1:EXT-0042</code> — the asset tag itself, behind a short scheme — and deliberately <strong>not a URL</strong>. This tool runs on one machine on the loopback address and makes no outbound call, so a web address on a printed tag would either be dead or point somewhere this tool has nothing to do with. Scan it with any phone, paste what it read into the box at the top of the interface, and the unit opens. A payload that is not one of this register's tags, and a tag that is not on the register, are two <em>different</em> answers and neither of them is silence.</p>
+
+    <h3>Reminders are prepared, never sent</h3>
+    <p>This program makes no outbound network connection of any kind — no SMS gateway, no WhatsApp Business API, no mail server. It writes the message from the site's roll-up and hands over a <code>wa.me</code> link and an <code>sms:</code> link that you tap on your own phone, from your own number, in your own app. A reminder reads <strong>prepared, not sent</strong> until you come back and say you sent it; confirming records your name, how you sent it and when, and it is one-way, because the thing being recorded happened outside this tool and this tool cannot unhappen it. Nothing anywhere in the interface reads as sent that was not.</p>
+    <p>The message itself leads with what cannot be answered, before what is in order, and says plainly: <em>&ldquo;our records do not yet carry a service interval we can apply, so we cannot say whether they are due. We are not saying they are in order.&rdquo;</em> It never tells a client they are compliant or certified.</p>
+
+    <h2>Why there are no intervals in this tool</h2>
+    <div class="note">
+      <p><strong>This tool ships no refill intervals and no hydrostatic-test intervals. Not one, and not as an example.</strong></p>
+      <p>They are specified by standards. They differ by extinguishing medium — water, foam, dry chemical powder, carbon dioxide, clean agent, wet chemical — and sometimes by capacity within a medium. They are not the same in the Indian regime and the Philippine one. And they are revised.</p>
+      <p>A technician reads a due date off a screen in a stairwell and acts on it. A figure this program had produced from recall would be acted on too, and a wrong interval on a CO2 cylinder is not a paperwork error: it is a pressure vessel going past its test date, or an extinguisher that will not discharge when somebody needs it.</p>
+      <p>A sibling tool in this catalog concluded that even a seeded <em>example</em> file is a fabrication vector, because operators copy the numbers out of it and ship them. So there is no example file either. The interface and a downloadable CSV show the <strong>required shape</strong> of the table — the columns and what goes in each of them — and the months column's example says <code>the interval in WHOLE MONTHS — three years is 36</code>, which tells you the unit without showing you a figure.</p>
+    </div>
+
+    <h3>What a line of your interval table has to carry</h3>
+    <p>Each line is filed under a regime (<strong>IN</strong> or <strong>PH</strong>), an extinguisher class, a track (refill or pressure test) and an optional capacity band — and it <strong>must</strong> name the standard and the edition you read the figure in. A line with no standard is refused. A line with a standard but no edition is also refused, because editions change the numbers and that is the entire point of recording where it came from.</p>
+    <p>Saving a line cannot confirm it. <strong>Confirming is a separate act with a name against it</strong>: until somebody says they checked that figure against that document, every verdict resting on it is marked <em>unverified</em>, every unit carrying it counts toward the draft flag, and every site report it touches is stamped DRAFT. Editing a confirmed line puts it straight back to unverified, because the figure has changed and nobody has checked the new one.</p>
+    <p>A band written in kilograms never catches a unit rated in litres: mass and volume are different scales and a line for &ldquo;up to 9 kg&rdquo; must not quietly measure a 9-litre water extinguisher. An interval filed under one regime can never be applied to a site in the other.</p>
+
+    <h2>The named instruments, and what this tool does with them</h2>
+    <p>IS 2190, the fire NOC cadence, the Fire Code of the Philippines, the FSIC and the BFP are real, and a contractor in these markets works to them. They are named here for that reason. <strong>This tool quotes no clause, interval, fee, certificate validity or penalty from any of them.</strong></p>
+    <ul>
+      <li><strong>IS 2190</strong> — the Indian Standard on the selection, installation and maintenance of portable fire extinguishers. Named as a document a contractor reads intervals out of. No figure from it is shipped: you enter yours, with the edition you read it in.</li>
+      <li><strong>Fire NOC</strong> (India) — named as the renewal cadence a contractor's work sits inside. No period, fee or validity is asserted.</li>
+      <li><strong>Republic Act No. 9514, the Fire Code of the Philippines of 2008</strong> — named as the governing Philippine instrument. Nothing is quoted from it.</li>
+      <li><strong>FSIC</strong>, the Fire Safety Inspection Certificate — named as the certificate a Philippine client's business permit depends on. This tool does not issue one, apply for one, or state its validity.</li>
+      <li><strong>BFP</strong>, the Bureau of Fire Protection — named as the Philippine issuing authority. There is no connection to any BFP system here, and there is not going to be one.</li>
+    </ul>
+
+    <h2>Every sheet it writes is this tool's own working layout</h2>
+    <div class="note">
+      <p>A service report, an inspection tag and a certificate of compliance have prescribed forms in both markets. <strong>We could not source the prescribed field layout of any of them, and we have not invented one.</strong> A page that looked like a BFP or a municipal form, with columns in an order somebody made up, would be worse than a plain spreadsheet — because the person holding it would file it.</p>
+      <p>So the four sheets this tool writes — the site compliance report, the asset register, the service history and the interval-table shape — each carry <code>THIS TOOL'S OWN WORKING LAYOUT</code> and the full disclosure <em>in the first lines of the file itself</em>, so a sheet that has been emailed on still says what it is. The same sentence appears beside every download button in the interface and in the README, from one constant, so the three cannot drift apart. All four layouts live in exactly one file: <code>internal/fireext/report.go</code>.</p>
+      <p>Check any of them against the current prescribed form before filing it, submitting it, or giving it to a client as a compliance document.</p>
+    </div>
+
+    <h2>Worked example</h2>
+    <p>A contractor takes on Tower B in Makati. They add the site under the <strong>PH</strong> regime, then a 4.5 kg carbon dioxide extinguisher on the second-floor landing, commissioned 1 March 2015, with no service history in the tool yet.</p>
+    <p><strong>Before the interval table has anything in it</strong>, both tracks read:</p>
+    <pre>no interval set
+Your interval table has no refill line for a 4.5 kg Carbon dioxide in the
+Philippines, so this tool cannot say when this unit is due. That is a gap in
+your interval table, not a clean result for this unit. Add the interval from
+the standard you work to, with its edition, under Interval table.</pre>
+    <p>The site roll-up reads <em>&ldquo;1 extinguisher on the register: 1 unit has no due date this tool can work out&rdquo;</em> — and the figure for units in order is <strong>nought</strong>, not one. The report downloads stamped DRAFT.</p>
+    <p>The contractor opens the standard they work to, reads the refill interval for a CO2 unit of that capacity, and enters it with the document's name and edition. It saves as <em>unverified</em>. They check it again against the page in front of them and confirm it with their name. Now the refill track reads:</p>
+    <pre>overdue by 3941 days
+Every 12 months from commissioning on 2015-03-01 (never refilled), giving
+2016-03-01. Interval read from &lt;their standard&gt; (&lt;their edition&gt;), table 2,
+confirmed by R. Santos on 2026-12-15.</pre>
+    <p>The pressure-test track still reads <code>no interval set</code>, because they have only entered the refill line — and the site is still a draft for exactly that reason, which is the tool doing its job. They record the refill they carried out, correct the date when the job card turns out to say April rather than March, and both entries stay in the history with the first one struck through and marked <em>superseded by e-000002</em>. The due date moves with the correction, because it is derived from the standing entries every time and never stored.</p>
+
+    <h2>Install &amp; run</h2>
+    <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
+    <pre># build it once, then run the binary anywhere
+go build -o fire-extinguisher-refill-compliance .
+./fire-extinguisher-refill-compliance
+
+# or run it straight from the source directory
+go run .
+
+# choose a different port or data file
+./fire-extinguisher-refill-compliance -addr 127.0.0.1:8137 -data ~/extinguishers.json
+
+# the checks
+gofmt -l . &amp;&amp; go vet ./... &amp;&amp; go test ./...</pre>
+    <p>Then open <code>http://127.0.0.1:8080/</code>. It binds to the loopback address, so it is not reachable from your network unless you deliberately change <code>-addr</code>.</p>
+    <p>Add a client site with its regime, then its extinguishers, then fill in the interval table. Until the table covers a unit, that unit reads <code>no interval set</code> — which is the tool working correctly.</p>
+    <pre>Source and issues
+  https://github.com/Sreenivas-Sadhu-Prabhakara/fire-extinguisher-refill-compliance</pre>
+
+    <h2>What it stores</h2>
+    <p>One JSON file, at the path given by <code>-data</code>, printed when the tool starts and shown in the interface. It holds your client sites, their addresses and contact numbers, your asset register, your interval table, the whole service history and your prepared reminders. It is written with owner-only permissions and written atomically — to a temporary file in the same directory, then renamed into place — so an interrupted write cannot corrupt what you already had. Back it up by copying that one file.</p>
+    <p><strong>Append-only is not tamper-evident, and this tool does not claim to be.</strong> There is no edit path and no delete path for a service entry in this program. The file itself is a file on your machine: anybody who can open it in a text editor can change it. If you need a record that can be <em>shown</em> not to have been altered, this is not that tool, and it will not pretend to be one.</p>
+    <p><strong>No certificate, photograph or report is ever uploaded or stored.</strong> Each service entry holds a <em>reference</em> to your own paperwork — a job number in your own words. The tool never reads it, copies it or sends it anywhere. Download filenames carry your own site codes and asset tags and never a client name, address or phone number.</p>
+    <p>A data file that will not parse <strong>stops the tool with an explanation</strong>. It is never loaded as an empty register, because an empty register reads as a contractor with no extinguishers to worry about, which is the most dangerous thing this tool could show.</p>
+    <p>Nothing else leaves your machine. The interface is embedded in the binary, the tool binds to loopback, and it makes <strong>no outbound network call of any kind</strong> — no account, no telemetry, no analytics, no update check, no third-party script or font, and no connection to any fire service or municipal system.</p>
+
+    <h2>Features</h2>
+    <div class="featgrid">
+      <div class="feat">
+        <h3>&ldquo;No interval set&rdquo;, never &ldquo;not due&rdquo;</h3>
+        <p>The one behaviour this tool exists for, tested by name: a cylinder it has no interval for reads as a question it cannot answer, in its own colour, sorted to the top, and counted in its own category.</p>
+      </div>
+      <div class="feat">
+        <h3>Refill and pressure test, independently</h3>
+        <p>Two tracks, two intervals, two last-done dates. The unit is counted under the worse of them, and a hydrostatic test can be years overdue while the refill is current.</p>
+      </div>
+      <div class="feat">
+        <h3>Verdicts that cite their source</h3>
+        <p>Every due date names the interval, the edition of the standard it came from, whether it has been confirmed, and the date it was counted from — in one sentence that prints.</p>
+      </div>
+      <div class="feat">
+        <h3>Unverified figures block issue</h3>
+        <p>A figure nobody has confirmed against the standard carries through every verdict as unverified and stamps every site report DRAFT — NOT FOR ISSUE, with the reasons listed in the file.</p>
+      </div>
+      <div class="feat">
+        <h3>Append-only service history</h3>
+        <p>No edit, no delete, no back-dated record. Corrections are new entries naming what they supersede; the asserted service date and the recording timestamp are separate fields and the gap between them is printed.</p>
+      </div>
+      <div class="feat">
+        <h3>Per-site roll-ups that do not round up</h3>
+        <p>Overdue, due soon, in order, withdrawn — and the units the tool cannot answer for, as their own visible number, named in the headline before the clean ones.</p>
+      </div>
+      <div class="feat">
+        <h3>QR tags from the standard library</h3>
+        <p>ISO/IEC 18004, level M, versions 1 to 40, mask chosen by the standard's penalty rules. Verified against published reference data; not yet against a physical scanner, and the README says so.</p>
+      </div>
+      <div class="feat">
+        <h3>Reminders you send yourself</h3>
+        <p>Message text plus a wa.me link and an sms: link. Prepared and operator-confirmed-sent are different states, and nothing reads as sent that was not.</p>
+      </div>
+      <div class="feat">
+        <h3>Exact capacities</h3>
+        <p>Ratings held as integer thousandths with the unit beside them, so a band boundary falls where it is written and a band in kilograms never catches a unit rated in litres.</p>
+      </div>
+    </div>
+
+    <h2>Every figure in this tool, and where it came from</h2>
+    <details class="assumptions">
+      <summary>The complete list — it is short, on purpose</summary>
+      <p><strong>Refill and hydrostatic-test intervals — none.</strong> This tool ships no interval of any kind, for any medium, in either regime, not even as an example. Every one of them is yours to enter, with the standard and the edition you read it in, and is unverified until you confirm it by name.</p>
+      <p><strong>Reminder lead — 30 days.</strong> This tool's own convention and nothing else. No standard anywhere says an extinguisher must be flagged thirty days out. It is editable, labelled in the interface as the tool's own, and it changes only when a unit turns amber — never when it is due or overdue.</p>
+      <p><strong>The basis order — last service, then commissioning, then manufacture.</strong> This tool's own documented order, named in every verdict so you can see which of the three a due date rests on. Leave the commissioning date blank to force the manufacture date; record neither and the tool reports that it has no date to compute from.</p>
+      <p><strong>Maximum interval — 480 months.</strong> Not a rule: a guard that catches a figure typed in years into a months box, where 120 would quietly become a century.</p>
+      <p><strong>Maximum reminder lead — 365 days.</strong> A guard, so a mistyped setting cannot turn an entire register amber for ever.</p>
+      <p><strong>Extinguisher classes — water, foam, dry chemical powder, carbon dioxide, clean agent, wet chemical, other.</strong> The categories the trade and both markets' standards distinguish. They are here because the intervals differ between them. Not one interval for any of them is shipped.</p>
+      <p><strong>No fee, no certificate validity, no penalty, no clause number.</strong> None appears anywhere in this tool, for either market. An FSIC fee, a fire NOC validity and a Fire Code penalty are all real things with real figures; this tool asserts none of them because it could not source them with confidence.</p>
+      <p><strong>No statement of how many extinguishers a building needs</strong>, where they must be mounted, or what class they must be. Those are real requirements in both codes and this tool implements none of them.</p>
+    </details>
+
+    <div class="note">
+      <p><strong>This is a scheduling and record-keeping aid. It is not a certificate, it is not legal advice, it does not inspect anything, and it certifies nothing.</strong> A due date here is arithmetic on an interval you recorded, from a date your own records assert. It is not a statement that a site complies with the Fire Code, that an FSIC will be issued, or that a fire NOC will be renewed.</p>
+      <p>It knows only what you typed in. A cylinder that is not on the register cannot appear on the board, and a date typed wrongly stays wrong. The tool will tell you loudly when it cannot answer; it cannot tell you about a unit nobody entered.</p>
+      <p>Confirm every interval against the current edition of the standard you work to, and every certificate, fee and deadline with the authority that issues it — your local fire station, the BFP office with jurisdiction, or the authority that issued the premises' NOC — before you act on anything here.</p>
+    </div>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

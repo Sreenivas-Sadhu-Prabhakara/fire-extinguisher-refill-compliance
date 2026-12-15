@@ -1,0 +1,195 @@
+/* Fire Extinguisher Refill & Compliance Tracker — the few components the shared
+   kit does not carry: the four-colour status chip (where blue is its own
+   colour and emphatically not green), the site roll-up card, the service
+   history list and the prepared-reminder block. Everything is built from the
+   kit's own tokens so light and dark both work without a second palette. */
+
+.tabs { margin: 18px 0; }
+.panel { margin-bottom: 22px; }
+.panel h3.sub { margin: 26px 0 6px; font-size: .98rem; }
+.panel > p.hint, .panel p.hint { font-size: .85rem; color: var(--ink-3); max-width: 78ch; margin: 0 0 12px; }
+
+.flash { font-size: .88rem; border-radius: 8px; padding: 10px 14px; margin: 0 0 16px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2); }
+.flash[data-level="bad"] { border-left: 3px solid var(--bad); color: var(--bad); }
+.flash[data-level="ok"] { border-left: 3px solid var(--ok); color: var(--ok); }
+
+.empty { font-size: .9rem; color: var(--ink-3); }
+
+.btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+.btn:disabled:hover { filter: none; }
+
+.siteline { display: grid; grid-template-columns: 190px 1fr 120px; gap: 14px; align-items: end; margin: 22px 0 0; }
+.siteline .field { margin: 0; }
+.siteline button { width: 100%; }
+
+.row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+
+/* counts strip */
+.counts { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 16px; }
+.counts .c { flex: 1 1 110px; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface-2); padding: 10px 12px; }
+.counts .c .n { font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.counts .c .l { font-size: .72rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: .04em; }
+.counts .c.red { border-left: 3px solid var(--bad); }
+.counts .c.red .n { color: var(--bad); }
+.counts .c.amber { border-left: 3px solid var(--warn); }
+.counts .c.amber .n { color: var(--warn); }
+.counts .c.green { border-left: 3px solid var(--ok); }
+.counts .c.green .n { color: var(--ok); }
+/* The "cannot say" category gets the kit's blue accent rather than this tool's
+   red one. A unit with no interval must look like neither the overdue red nor
+   the in-order green, and on a fire-safety tool the accent IS red. */
+.counts .c.blue { border-left: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--surface-2)); }
+.counts .c.blue .n { color: var(--accent); }
+.counts .c.grey { border-left: 3px solid var(--line-2); }
+
+/* status chip. Blue is a colour of its own: a unit this tool cannot give a due
+   date for is not a unit that is in order, and it must never read like one. */
+.chip { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono);
+  font-size: .72rem; padding: 3px 8px; border-radius: 6px; white-space: nowrap;
+  border: 1px solid var(--line-2); background: var(--surface-2); color: var(--ink-2); }
+.chip::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--ink-3); flex: none; }
+.chip.red { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 40%, var(--line)); }
+.chip.red::before { background: var(--bad); }
+.chip.amber { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, var(--line)); }
+.chip.amber::before { background: var(--warn); }
+.chip.green { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, var(--line)); }
+.chip.green::before { background: var(--ok); }
+.chip.blue { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface-2)); font-weight: 700; }
+.chip.blue::before { background: var(--accent); border-radius: 50%; }
+.chip.grey::before { background: var(--line-2); }
+
+/* the box that explains a rule the operator has to understand before they trust
+   the screen */
+.evidence { border: 1px solid var(--line); border-left: 3px solid var(--tool); border-radius: var(--radius);
+  background: var(--surface-2); padding: 14px 17px; margin: 0 0 18px; }
+.evidence p { margin: 0 0 9px; font-size: .87rem; color: var(--ink-2); max-width: 82ch; line-height: 1.6; }
+.evidence p:last-child { margin-bottom: 0; }
+.evidence.warn { border-left-color: var(--bad); }
+.evidence.warn strong { color: var(--bad); }
+
+/* tables */
+.tablewrap { overflow-x: auto; }
+table.board { min-width: 860px; }
+table.board td.mono { font-family: var(--mono); font-size: .8rem; }
+table.board td .sub2 { display: block; font-size: .76rem; color: var(--ink-3); }
+table.board td.acts { white-space: nowrap; }
+table.board tr.gone td { background: color-mix(in srgb, var(--bad) 7%, transparent); }
+table.board tr.unset td { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+table.board button { font: inherit; font-size: .76rem; cursor: pointer; padding: 4px 9px; border-radius: 7px;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-2); }
+table.board button:hover { color: var(--ink); border-color: var(--ink-3); }
+table.board button.danger:hover { color: var(--bad); border-color: var(--bad); }
+
+/* site roll-up cards */
+.rollups { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; margin: 0 0 8px; }
+.rollup { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
+  padding: 14px 16px; border-top: 3px solid var(--line-2); }
+.rollup.bad { border-top-color: var(--bad); }
+.rollup.unset { border-top-color: var(--accent); }
+.rollup.good { border-top-color: var(--ok); }
+.rollup h4 { margin: 0 0 2px; font-size: .96rem; }
+.rollup .client { font-size: .8rem; color: var(--ink-3); margin: 0 0 9px; }
+.rollup .head2 { font-size: .85rem; color: var(--ink-2); margin: 0 0 10px; line-height: 1.5; }
+.rollup .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 10px; }
+.rollup .draft { font-family: var(--mono); font-size: .7rem; color: var(--bad); text-transform: uppercase;
+  letter-spacing: .05em; margin: 0 0 7px; }
+.rollup ul.why { list-style: none; padding: 0; margin: 0 0 10px; }
+.rollup ul.why li { font-size: .79rem; color: var(--ink-3); padding: 3px 0; }
+.rollup .btnrow { margin: 0; gap: 7px; }
+.rollup .btnrow .btn, .rollup .btnrow a.btn { font-size: .78rem; padding: 5px 11px; }
+
+/* the unit sheet */
+.sheet { border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; margin: 14px 0 22px;
+  border-top: 3px solid var(--tool); background: var(--surface); }
+.sheet h3 { margin: 0 0 3px; font-size: 1.05rem; }
+.sheet .where2 { font-size: .84rem; color: var(--ink-3); margin: 0 0 12px; }
+.sheet .tracks { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 0 0 14px; }
+.track { border: 1px solid var(--line); border-radius: 9px; background: var(--surface-2); padding: 12px 14px;
+  border-left: 3px solid var(--line-2); }
+.track.red { border-left-color: var(--bad); }
+.track.amber { border-left-color: var(--warn); }
+.track.green { border-left-color: var(--ok); }
+.track.blue { border-left-color: var(--accent); }
+.track .k { font-size: .7rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: .05em; }
+.track .v { font-size: 1.05rem; font-weight: 800; letter-spacing: -.01em; margin: 2px 0 6px; }
+.track.red .v { color: var(--bad); }
+.track.amber .v { color: var(--warn); }
+.track.green .v { color: var(--ok); }
+.track.blue .v { color: var(--accent); }
+.track .rule { font-size: .8rem; color: var(--ink-2); line-height: 1.55; margin: 0; }
+/* The problem text on a "cannot say" track is the accent, not red: it is a gap
+   in the operator's data, and dressing it as a failure of the extinguisher
+   blurs the one distinction this tool exists to keep sharp. */
+.track .problem { font-size: .8rem; color: var(--ink-2); line-height: 1.55; margin: 0; }
+.track.blue .problem { color: var(--accent); }
+.track.red .problem { color: var(--bad); }
+.track .unverified { display: inline-block; font-family: var(--mono); font-size: .66rem; margin-top: 7px;
+  padding: 2px 7px; border-radius: 5px; color: var(--bad);
+  border: 1px solid color-mix(in srgb, var(--bad) 40%, var(--line)); }
+.track ul { margin: 7px 0 0; padding-left: 18px; }
+.track li { font-size: .78rem; color: var(--ink-2); margin: 3px 0; }
+
+/* printed tag */
+.tagbox { display: flex; gap: 16px; align-items: center; flex-wrap: wrap;
+  border: 1px solid var(--line); border-radius: 9px; background: var(--surface-2); padding: 13px 15px; margin: 0 0 14px; }
+.tagbox img { width: 116px; height: 116px; image-rendering: pixelated; background: #fff; padding: 6px;
+  border-radius: 6px; flex: none; }
+.tagbox .about { font-size: .8rem; color: var(--ink-3); line-height: 1.55; max-width: 48ch; }
+.tagbox .about code { font-family: var(--mono); font-size: .76rem; color: var(--ink-2); }
+
+/* service history */
+ul.history { list-style: none; padding: 0; margin: 10px 0 0; }
+ul.history li { border-top: 1px solid var(--line); padding: 10px 2px; font-size: .86rem; color: var(--ink-2); }
+ul.history li .what { font-weight: 700; color: var(--ink); }
+ul.history li .meta { display: block; font-size: .77rem; color: var(--ink-3); margin-top: 3px; line-height: 1.55; }
+ul.history li.superseded { opacity: .62; }
+ul.history li.superseded .what { text-decoration: line-through; }
+ul.history li .mark { font-family: var(--mono); font-size: .66rem; padding: 2px 6px; border-radius: 5px;
+  border: 1px solid var(--line-2); color: var(--ink-3); margin-left: 7px; }
+ul.history li.superseded .mark { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 35%, var(--line)); }
+
+/* prepared reminders */
+.reminder { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
+  padding: 14px 16px; margin: 12px 0; border-left: 3px solid var(--warn); }
+.reminder.sent { border-left-color: var(--ok); }
+.reminder .status { font-family: var(--mono); font-size: .7rem; text-transform: uppercase; letter-spacing: .05em;
+  color: var(--warn); }
+.reminder.sent .status { color: var(--ok); }
+.reminder h4 { margin: 3px 0 8px; font-size: .95rem; }
+.reminder pre { font-size: .79rem; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 11px;
+  max-height: 260px; overflow-y: auto; }
+.reminder .confirm { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: end; margin-top: 10px; }
+.reminder .confirm .field { margin: 0; }
+
+.warn-list { margin: 10px 0 0; padding-left: 20px; }
+.warn-list li { font-size: .83rem; color: var(--warn); margin: 3px 0; }
+
+#data-file { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 26ch; }
+#data-file-full { overflow-wrap: anywhere; }
+#import-file { font-size: .84rem; color: var(--ink-2); }
+
+@media (max-width: 680px) {
+  /* Two date inputs side by side are unreadable at phone width, and a date
+     input will not shrink below its own controls. */
+  .row2, .row3, .siteline, .reminder .confirm { grid-template-columns: 1fr; }
+  .counts .c { flex-basis: calc(50% - 5px); }
+  #data-file { display: none; }
+  .brand .tag { display: none; }
+}
+
+@media print {
+  .tabs, .flash, .siteline, .btnrow, #import-file { display: none; }
+  .panel { border: none; padding: 0; margin: 0; }
+  .sheet, .rollup, .reminder { break-inside: avoid; }
+  .hero .lede, .hero .who { display: none; }
+  .panel p.hint { display: none; }
+}
+
+/* the inline "who checked it" box in the interval table */
+table.board input.confirm-name { font: inherit; font-size: .76rem; padding: 4px 8px; border-radius: 6px;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink);
+  width: 11em; margin: 6px 6px 0 0; }
+table.board input.confirm-name:focus { border-color: var(--accent); outline: none; }
